@@ -1,0 +1,134 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Profile - Campus Report System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container fade-in">
+    <header class="card">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="4" fill="url(#g)" /><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs></svg>
+          </div>
+          <div>
+            <h1>Campus Report System</h1>
+            <p class="muted">Account & Settings</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <nav>
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="submit.html">Submit</a>
+            <a href="complaints.html">All</a>
+            <a href="profile.html">Profile</a>
+            <a href="admin.html">Admin</a>
+          </nav>
+          <button id="themeToggle" aria-pressed="false" title="Toggle theme"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="card">
+      <h2>Your Profile</h2>
+      <div id="profileContent"></div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    async function loadProfile() {
+      const res = await fetch('/api/me');
+      const data = await res.json();
+      const content = document.getElementById('profileContent');
+
+      if (!data.user) {
+        content.innerHTML = '<p class="error-msg"><a href="login.html">Login</a> to view your profile.</p>';
+        return;
+      }
+
+      const user = data.user;
+      content.innerHTML = `
+        <div class="profile-section">
+          <div class="profile-header">
+            <div class="avatar">${user.name.charAt(0).toUpperCase()}</div>
+            <div>
+              <h3>${escapeHtml(user.name)}</h3>
+              <p class="muted">${escapeHtml(user.email)}</p>
+              ${user.is_admin ? '<span class="badge admin-badge">Admin</span>' : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" id="nameInput" value="${escapeHtml(user.name)}" disabled />
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="emailInput" value="${escapeHtml(user.email)}" disabled />
+        </div>
+
+        <div class="form-group">
+          <label>Account Type</label>
+          <input type="text" value="${user.is_admin ? 'Administrator' : 'Standard User'}" disabled />
+        </div>
+
+        <div class="section-divider"></div>
+
+        <h3>My Complaints</h3>
+        <div id="myComplaintsList"></div>
+
+        <div class="section-divider"></div>
+
+        <button class="btn-danger" onclick="logout()">Logout</button>
+      `;
+
+      loadMyComplaints(user.id);
+    }
+
+    async function loadMyComplaints(userId) {
+      const res = await fetch('/api/complaints');
+      const data = await res.json();
+      const myComplaints = data.complaints.filter(c => c.user_id === userId);
+      const list = document.getElementById('myComplaintsList');
+
+      if (myComplaints.length === 0) {
+        list.innerHTML = '<p class="muted">You haven\'t submitted any complaints yet.</p>';
+        return;
+      }
+
+      const html = myComplaints.map(c => `
+        <div class="complaint-item">
+          <div class="complaint-header">
+            <h4>${escapeHtml(c.title)}</h4>
+            <span class="badge status-${c.status.toLowerCase()}">${c.status}</span>
+          </div>
+          <p class="muted">${escapeHtml(c.description).substring(0, 100)}...</p>
+          <div class="complaint-meta">
+            <span>${escapeHtml(c.category)}</span>
+            <span>${new Date(c.created_at).toLocaleDateString()}</span>
+          </div>
+        </div>
+      `).join('');
+
+      list.innerHTML = html;
+    }
+
+    function logout() {
+      fetch('/api/logout', { method: 'POST' }).then(() => {
+        window.location = 'login.html';
+      });
+    }
+
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (m)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    document.addEventListener('DOMContentLoaded', loadProfile);
+  </script>
+</body>
+</html>

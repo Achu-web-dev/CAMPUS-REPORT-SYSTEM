@@ -1,0 +1,164 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard - Campus Report System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container fade-in">
+    <header class="card">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="4" fill="url(#g)" /><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs></svg>
+          </div>
+          <div>
+            <h1>Campus Report System</h1>
+            <p class="muted">Dashboard & Analytics</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <nav>
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="submit.html">Submit</a>
+            <a href="complaints.html">All</a>
+            <a href="profile.html">Profile</a>
+            <a href="admin.html">Admin</a>
+          </nav>
+          <button id="themeToggle" aria-pressed="false" title="Toggle theme"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="card">
+      <h2>Dashboard</h2>
+      <div id="userInfo" class="user-badge"></div>
+
+      <div class="grid-2">
+        <div class="stat-card">
+          <div class="stat-header">
+            <h3>Total Complaints</h3>
+            <span class="icon-sm">📋</span>
+          </div>
+          <div class="stat-value" id="totalComplaints">0</div>
+          <p class="stat-meta">All time</p>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <h3>Resolved</h3>
+            <span class="icon-sm">✓</span>
+          </div>
+          <div class="stat-value resolved" id="resolvedComplaints">0</div>
+          <p class="stat-meta">Closed cases</p>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <h3>Pending</h3>
+            <span class="icon-sm">⏱</span>
+          </div>
+          <div class="stat-value pending" id="pendingComplaints">0</div>
+          <p class="stat-meta">Awaiting action</p>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <h3>My Submissions</h3>
+            <span class="icon-sm">📝</span>
+          </div>
+          <div class="stat-value" id="myComplaints">0</div>
+          <p class="stat-meta">Your complaints</p>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <div class="grid-full">
+        <div class="chart-container">
+          <h3>Status Distribution</h3>
+          <div class="chart-bars">
+            <div class="bar-row">
+              <span class="bar-label">Pending</span>
+              <div class="bar" id="barPending" style="width: 50%; background: rgba(245, 158, 11, 0.5);"></div>
+              <span class="bar-value" id="barPendingValue">0</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Resolved</span>
+              <div class="bar" id="barResolved" style="width: 50%; background: rgba(16, 185, 129, 0.5);"></div>
+              <span class="bar-value" id="barResolvedValue">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <div class="grid-full">
+        <div class="table-container">
+          <h3>Recent Complaints</h3>
+          <table id="recentTable">
+            <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    async function loadDashboard() {
+      const user = await fetch('/api/me').then(r => r.json());
+      const analytics = await fetch('/api/analytics').then(r => r.json());
+      const complaints = await fetch('/api/complaints').then(r => r.json());
+
+      // User info
+      if (user.user) {
+        document.getElementById('userInfo').innerHTML = `<div class="user-badge">Logged in as <strong>${user.user.name}</strong>${user.user.is_admin ? ' (Admin)' : ''}</div>`;
+      } else {
+        document.getElementById('userInfo').innerHTML = '<div class="user-badge"><a href="login.html">Login</a> to see your dashboard</div>';
+      }
+
+      // Stats
+      document.getElementById('totalComplaints').textContent = analytics.total;
+      document.getElementById('resolvedComplaints').textContent = analytics.resolved;
+      document.getElementById('pendingComplaints').textContent = analytics.pending;
+
+      // User's complaints
+      const userComplaints = complaints.complaints.filter(c => user.user && c.user_id === user.user.id);
+      document.getElementById('myComplaints').textContent = userComplaints.length;
+
+      // Chart
+      if (analytics.total > 0) {
+        const pendingPct = (analytics.pending / analytics.total) * 100;
+        const resolvedPct = (analytics.resolved / analytics.total) * 100;
+        document.getElementById('barPending').style.width = pendingPct + '%';
+        document.getElementById('barResolved').style.width = resolvedPct + '%';
+        document.getElementById('barPendingValue').textContent = analytics.pending;
+        document.getElementById('barResolvedValue').textContent = analytics.resolved;
+      }
+
+      // Recent table
+      const tbody = document.querySelector('#recentTable tbody');
+      complaints.complaints.slice(0, 5).forEach(c => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(c.title)}</td>
+          <td>${escapeHtml(c.category)}</td>
+          <td><span class="badge status-${c.status.toLowerCase()}">${c.status}</span></td>
+          <td>${new Date(c.created_at).toLocaleDateString()}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (m)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+  </script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Submit Complaint</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .form-card { background: var(--card); padding: 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.06); margin-bottom: 16px; }
+    .char-count { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .form-hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container fade-in">
+    <header class="card">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="4" fill="url(#g)" /><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs></svg>
+          </div>
+          <div>
+            <h1>Campus Report System</h1>
+            <p class="muted">Submit a complaint to the campus administration.</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <nav>
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="submit.html">Submit</a>
+            <a href="complaints.html">All</a>
+            <a href="profile.html">Profile</a>
+            <a href="admin.html">Admin</a>
+          </nav>
+          <button id="themeToggle" aria-pressed="false" title="Toggle theme"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="card">
+      <h2>Submit a Complaint</h2>
+      
+      <div id="userBox" class="user-badge"></div>
+      <div id="messageBox"></div>
+      
+      <form id="submitForm" class="form-card">
+        <div class="form-group">
+          <label for="title">Complaint Title <span style="color: #dc2626;">*</span></label>
+          <input id="title" name="title" type="text" required maxlength="100" placeholder="Brief title of your complaint" aria-label="Complaint title">
+          <div class="form-hint">Be specific and concise (max 100 characters)</div>
+        </div>
+
+        <div class="form-group">
+          <label for="category">Category <span style="color: #dc2626;">*</span></label>
+          <select id="category" name="category" required aria-label="Select category">
+            <option value="">Select a category...</option>
+            <option value="Maintenance">🔧 Maintenance (Repairs, Cleaning)</option>
+            <option value="Safety">🔒 Safety (Security, Hazards)</option>
+            <option value="Services">🛎 Services (Food, Transportation, etc)</option>
+            <option value="Academic">📚 Academic (Classes, Grading)</option>
+            <option value="Other">📋 Other</option>
+          </select>
+          <div class="form-hint">Choose the most relevant category for your complaint</div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description <span style="color: #dc2626;">*</span></label>
+          <textarea id="description" name="description" rows="6" required maxlength="1000" placeholder="Provide detailed information about your complaint..." aria-label="Complaint description"></textarea>
+          <div class="char-count"><span id="charCount">0</span>/1000 characters</div>
+          <div class="form-hint">Include specific details, times, locations, and any relevant information</div>
+        </div>
+
+        <button type="submit" class="btn" id="submitBtn">Submit Complaint</button>
+        <button type="reset" class="btn btn-secondary" style="margin-left: 8px;">Clear Form</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    let isLoggedIn = false;
+
+    async function loadUser() {
+      const res = await fetch('/api/me');
+      const j = await res.json();
+      const userBox = document.getElementById('userBox');
+      const form = document.getElementById('submitForm');
+      
+        if (!j.user) {
+        isLoggedIn = false;
+        userBox.innerHTML = '<a href="login.html" class="btn btn-secondary" style="margin-right: 8px;">Login</a><span style="color: var(--muted); font-size: 13px;">to submit a complaint</span>';
+        form.style.display = 'none';
+      } else {
+        isLoggedIn = true;
+        userBox.innerHTML = `Logged in as <strong>${j.user.name}</strong>${j.user.is_admin ? ' (Admin)' : ''}`;
+      }
+    }
+
+    // Character counter
+    document.getElementById('description').addEventListener('input', (e) => {
+      document.getElementById('charCount').textContent = e.target.value.length;
+    });
+
+    async function submitComplaint(e) {
+      e.preventDefault();
+      
+      if (!isLoggedIn) {
+        showMessage('Please log in to submit a complaint', 'error');
+        return;
+      }
+
+      const form = e.target;
+      const submitBtn = document.getElementById('submitBtn');
+      const data = {
+        title: form.title.value.trim(),
+        description: form.description.value.trim(),
+        category: form.category.value
+      };
+
+      // Validation
+      if (!data.title || !data.description || !data.category) {
+        showMessage('Please fill in all required fields', 'error');
+        return;
+      }
+
+      try {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+
+        const res = await fetch('/api/complaints', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const j = await res.json();
+
+        if (res.ok) {
+          showMessage('✓ Complaint submitted successfully! You can view it on the All Complaints page.', 'success');
+          form.reset();
+          document.getElementById('charCount').textContent = '0';
+          setTimeout(() => {
+            showMessage('', '');
+          }, 4000);
+        } else {
+          showMessage(j.error || 'Failed to submit complaint', 'error');
+        }
+      } catch (err) {
+        showMessage('Error submitting complaint: ' + err.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Complaint';
+      }
+    }
+
+    function showMessage(msg, type) {
+      const msgBox = document.getElementById('messageBox');
+      if (!msg) {
+        msgBox.innerHTML = '';
+        return;
+      }
+      const className = type === 'success' ? 'success-msg' : type === 'error' ? 'error-msg' : 'warning-msg';
+      msgBox.innerHTML = `<div class="${className}">${msg}</div>`;
+    }
+
+    document.getElementById('submitForm').addEventListener('submit', submitComplaint);
+    loadUser();
+  </script>
+</body>
+</html>

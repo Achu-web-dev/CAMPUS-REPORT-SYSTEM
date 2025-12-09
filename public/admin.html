@@ -1,0 +1,380 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .admin-tabs button {
+      padding: 8px 16px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 500;  
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    .admin-tabs button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .admin-tabs button:hover {
+      color: var(--text);
+    }
+    .admin-section {
+      display: none;
+    }
+    .admin-section.active {
+      display: block;
+    }
+    .user-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .user-info {
+      flex: 1;
+    }
+    .user-info strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .user-info p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .badge-admin {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #022b2e;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .complaints-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    .complaints-table thead {
+      background: var(--bg-secondary);
+    }
+    .complaints-table th {
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 2px solid var(--border);
+    }
+    .complaints-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .complaints-table tr:hover {
+      background: var(--bg-secondary);
+    }
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-badge.pending {
+      background: rgba(251, 146, 60, 0.2);
+      color: #fb923c;
+    }
+    .status-badge.resolved {
+      background: rgba(34, 197, 94, 0.2);
+      color: #22c55e;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border: none;
+      background: var(--accent);
+      color: #022b2e;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-sm:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(94, 234, 212, 0.3);
+    }
+    .btn-sm.danger {
+      background: #ef4444;
+      color: white;
+    }
+    .btn-sm.danger:hover {
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="container fade-in">
+    <header class="card">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="4" fill="url(#g)" /><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs></svg>
+          </div>
+          <div>
+            <h1>Campus Report System</h1>
+            <p class="muted">Admin Panel — Manage Users & Complaints</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <nav>
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="complaints.html">All</a>
+            <a href="profile.html">Profile</a>
+          </nav>
+          <button id="themeToggle" aria-pressed="false" title="Toggle theme"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="card">
+      <div id="notAdmin" style="display:none; text-align:center; padding:40px;">
+        <p style="color: var(--muted); font-size: 16px;">You do not have admin access. Please contact an administrator.</p>
+        <a href="index.html" class="btn" style="margin-top:16px;">Go Home</a>
+      </div>
+
+      <div id="adminContent" style="display:none;">
+        <h2>Admin Control Panel</h2>
+        <p style="color: var(--muted); margin-bottom: 24px;">Welcome, <strong id="adminName"></strong>. Manage users and resolve complaints below.</p>
+
+        <div class="admin-tabs">
+          <button class="active" onclick="switchTab('users')">👥 Users</button>
+          <button onclick="switchTab('complaints')">📋 Complaints</button>
+          <button onclick="switchTab('audit')">📊 Audit Log</button>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="users-tab" class="admin-section active">
+          <h3>User Management</h3>
+          <p style="color: var(--muted); margin-bottom: 16px;">Click <strong>Promote</strong> to make someone an admin, or <strong>Demote</strong> to revoke access.</p>
+          <div style="display:flex; gap:8px; align-items:center; margin-bottom:12px;">
+            <input id="userSearch" placeholder="Search users by name or email" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text);" />
+            <button class="btn-sm" onclick="loadUsers()">Search</button>
+            <button class="btn-sm" onclick="resetSearch()">Reset</button>
+          </div>
+          <div id="usersList"></div>
+        </div>
+
+        <!-- Complaints Tab -->
+        <div id="complaints-tab" class="admin-section">
+          <h3>Resolve Complaints</h3>
+          <p style="color: var(--muted); margin-bottom: 16px;">Review and resolve complaints from students. Mark as <strong>Resolved</strong> when complete.</p>
+          <table class="complaints-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Author</th>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="complaintsBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Audit Log Tab -->
+        <div id="audit-tab" class="admin-section">
+          <h3>Audit Log</h3>
+          <p style="color: var(--muted); margin-bottom: 16px;">View all admin actions and system events for security tracking.</p>
+          <table class="complaints-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Admin</th>
+                <th>Action</th>
+                <th>Target</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    let currentUserId = null;
+
+    async function init() {
+      const res = await fetch('/api/me');
+      const { user } = await res.json();
+      
+      if (!user || !user.is_admin) {
+        document.getElementById('notAdmin').style.display = 'block';
+        return;
+      }
+      
+      document.getElementById('adminContent').style.display = 'block';
+      document.getElementById('adminName').textContent = user.name;
+      currentUserId = user.id;
+      
+      loadUsers();
+      loadComplaints();
+      loadAuditLog();
+    }
+
+    async function loadUsers(reset) {
+      const q = document.getElementById('userSearch').value.trim();
+      const res = await fetch('/api/users');
+      const { users } = await res.json();
+      const filtered = (!q || reset) ? users : users.filter(u => (u.name || '').toLowerCase().includes(q.toLowerCase()) || (u.email || '').toLowerCase().includes(q.toLowerCase()));
+
+      const html = filtered.map(u => {
+        const isSelf = currentUserId && (u.id === currentUserId);
+        return `
+        <div class="user-card">
+          <div class="user-info">
+            <strong>${u.name} ${isSelf ? '<span style="font-size:12px;color:var(--muted);">(You)</span>' : ''}</strong>
+            <p>${u.email}</p>
+          </div>
+          <div class="actions">
+            ${u.is_admin ? 
+              `<span class="badge-admin">ADMIN</span>
+               ${isSelf ? '' : `<button class="btn-sm danger" onclick="demote(${u.id})">Demote</button>`}` 
+              : 
+              `<button class="btn-sm" onclick="promote(${u.id})">Promote</button>`
+            }
+          </div>
+        </div>
+      `}).join('');
+      document.getElementById('usersList').innerHTML = html;
+    }
+
+    function resetSearch() {
+      document.getElementById('userSearch').value = '';
+      loadUsers(true);
+    }
+
+    async function loadComplaints() {
+      const res = await fetch('/api/complaints');
+      const { complaints } = await res.json();
+      const rows = complaints.map(c => `
+        <tr>
+          <td>#${c.id}</td>
+          <td><strong>${c.title}</strong></td>
+          <td>${c.category}</td>
+          <td>${c.author}</td>
+          <td><span class="status-badge ${c.status.toLowerCase()}">${c.status}</span></td>
+          <td style="font-size:12px; color:var(--muted);">${new Date(c.created_at).toLocaleDateString()}</td>
+          <td>
+            ${c.status === 'Pending' ? 
+              `<button class="btn-sm" onclick="resolve(${c.id})">Resolve</button>` 
+              : 
+              `<span style="color:var(--muted);font-size:12px;">Done</span>`
+            }
+          </td>
+        </tr>
+      `).join('');
+      document.getElementById('complaintsBody').innerHTML = rows;
+    }
+
+    async function promote(id) {
+      const ok = confirm('Make this user an admin?');
+      if (!ok) return;
+      const res = await fetch(`/api/users/${id}/promote`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ promote: true })
+      });
+      const j = await res.json();
+      if (res.ok) {
+        alert('User promoted to admin!');
+        loadUsers();
+      } else {
+        alert('Error: ' + (j && j.error ? j.error : 'Could not promote user'));
+      }
+    }
+
+    async function demote(id) {
+      const ok = confirm('Remove admin access from this user?');
+      if (!ok) return;
+      const res = await fetch(`/api/users/${id}/promote`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ promote: false })
+      });
+      const j = await res.json();
+      if (res.ok) {
+        alert('User demoted!');
+        loadUsers();
+      } else {
+        alert('Error: ' + (j && j.error ? j.error : 'Could not demote user'));
+      }
+    }
+
+    async function resolve(id) {
+      const ok = confirm('Mark this complaint as resolved?');
+      if (!ok) return;
+      const res = await fetch(`/api/complaints/${id}/resolve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (res.ok) {
+        alert('Complaint resolved!');
+        loadComplaints();
+        loadAuditLog();
+      }
+    }
+
+    async function loadAuditLog() {
+      const res = await fetch('/api/audit-log');
+      const { actions } = await res.json();
+      const rows = actions.map(a => `
+        <tr>
+          <td style="font-size:12px;color:var(--muted);">${new Date(a.created_at).toLocaleDateString()} ${new Date(a.created_at).toLocaleTimeString()}</td>
+          <td><strong>${a.admin_name}</strong></td>
+          <td>${a.action_type.replace(/_/g, ' ')}</td>
+          <td>${a.target_user_id ? `User #${a.target_user_id}` : (a.target_complaint_id ? `Complaint #${a.target_complaint_id}` : '—')}</td>
+          <td style="font-size:12px;color:var(--muted);">${a.details ? a.details.substring(0, 40) : '—'}</td>
+        </tr>
+      `).join('');
+      document.getElementById('auditBody').innerHTML = rows;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.admin-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.admin-tabs button').forEach(el => el.classList.remove('active'));
+      document.getElementById(`${tab}-tab`).classList.add('active');
+      event.target.classList.add('active');
+      if (tab === 'audit') loadAuditLog();
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Campus Report System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container fade-in">
+    <header class="card">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="4" fill="url(#g)" /><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs></svg>
+          </div>
+          <div>
+            <h1>Campus Report System</h1>
+            <p class="muted">Simple system to submit and track campus complaints.</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <nav>
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="signup.html">Sign Up</a>
+            <a href="login.html">Login</a>
+            <a href="submit.html">Submit</a>
+            <a href="complaints.html">All</a>
+          </nav>
+          <button id="themeToggle" aria-pressed="false" title="Toggle theme" ></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="card">
+      <h2 class="fade-in">Welcome to Campus Report System</h2>
+      <p style="color: var(--muted); font-size: 15px; margin-bottom: 24px;">
+        Submit complaints, track issues, and keep your campus running smoothly.
+      </p>
+
+      
+      <div class="grid-2" style="margin: 32px 0;">
+        <div class="feature-card fade-in">
+          <div class="feature-icon">📝</div>
+          <h3>Submit Complaints</h3>
+          <p>Report facilities, services, safety issues, or other concerns</p>
+          <a href="submit.html" class="btn" style="margin-top: 12px; font-size: 13px;">Start Now</a>
+        </div>
+
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🔍</div>
+          <h3>Track Status</h3>
+          <p>View all complaints, filter by category and status</p>
+          <a href="complaints.html" class="btn" style="margin-top: 12px; font-size: 13px;">View All</a>
+        </div>
+
+        <div class="feature-card fade-in">
+          <div class="feature-icon">📊</div>
+          <h3>Dashboard Analytics</h3>
+          <p>View statistics and complaint data for administrators</p>
+          <a href="dashboard.html" class="btn" style="margin-top: 12px; font-size: 13px;">View Dashboard</a>
+        </div>
+
+        <div class="feature-card fade-in">
+          <div class="feature-icon">👤</div>
+          <h3>Account Management</h3>
+          <p>Create account, manage profile, view your submissions</p>
+          <a href="signup.html" class="btn" style="margin-top: 12px; font-size: 13px;">Sign Up</a>
+        </div>
+      </div>
+
+      <div style="background: linear-gradient(180deg, rgba(94,234,212,0.08), rgba(96,165,250,0.04)); padding: 24px; border-radius: 12px; border: 1px solid rgba(94,234,212,0.2); margin: 32px 0;">
+        <h3 style="margin-top: 0; color: var(--accent); font-size: 16px;">How It Works</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+              <div style="width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #022b2e; font-weight: 700; font-size: 14px;">1</div>
+              <div>
+                <strong>Create Account</strong>
+                <p style="font-size: 12px; color: var(--muted); margin: 4px 0 0;">Sign up with your name, email, and password</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+              <div style="width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #022b2e; font-weight: 700; font-size: 14px;">2</div>
+              <div>
+                <strong>Submit Complaint</strong>
+                <p style="font-size: 12px; color: var(--muted); margin: 4px 0 0;">Describe your issue and select a category</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+              <div style="width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #022b2e; font-weight: 700; font-size: 14px;">3</div>
+              <div>
+                <strong>Track Progress</strong>
+                <p style="font-size: 12px; color: var(--muted); margin: 4px 0 0;">Monitor your complaint status</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+              <div style="width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #022b2e; font-weight: 700; font-size: 14px;">4</div>
+              <div>
+                <strong>Get Resolution</strong>
+                <p style="font-size: 12px; color: var(--muted); margin: 4px 0 0;">Admins review and resolve your issue</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 32px; padding: 24px 0;">
+        <p style="color: var(--muted); margin-bottom: 16px;">Ready to report an issue?</p>
+        <a href="submit.html" class="btn" style="font-size: 14px; padding: 12px 24px;">Submit a Complaint Now</a>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 16px;">
+          Don't have an account? <a href="signup.html" style="color: var(--accent); font-weight: 600;">Sign up here</a>
+        </p>
+      </div>
+    </main>
+</div>
+  <script src="app.js"></script>
+</body>
+</html>

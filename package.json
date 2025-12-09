@@ -1,0 +1,24 @@
+{
+  "name": "campus-report-system",
+  "version": "1.0.0",
+  "description": "Simple Campus Report System (Express + SQLite)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "backup-db": "node utils/backup-db.js",
+    "reset-admin": "node utils/reset-admin-password.js",
+    "setup": "node utils/setup.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.0",
+    "body-parser": "^1.20.2",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.0.0",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "sql.js": "^1.8.0",
+    "helmet": "^7.0.0",
+    "nodemailer": "^6.9.0"
+  }
+
+}
