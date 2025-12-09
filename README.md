@@ -278,3 +278,4 @@ Database schema
 Notes
 - This is intentionally minimal: session-based auth, simple APIs, and static frontend.
 - For production, change session secret and use a proper session store.
+# CAMPUS-REPORT-SYSTEM
